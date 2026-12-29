@@ -10,6 +10,7 @@ lucide/dist/esm/shared/src/utils/hasA11yProp.mjs:
 lucide/dist/esm/shared/src/utils/toCamelCase.mjs:
 lucide/dist/esm/shared/src/utils/toPascalCase.mjs:
 lucide/dist/esm/replaceElement.mjs:
+lucide/dist/esm/icons/arrow-down-to-line.mjs:
 lucide/dist/esm/icons/arrow-down.mjs:
 lucide/dist/esm/icons/arrow-up-to-line.mjs:
 lucide/dist/esm/icons/arrow-up.mjs:

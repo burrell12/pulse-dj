@@ -43,6 +43,7 @@ import {
   Music,
   ArrowUpToLine,
   Repeat,
+  ArrowDownToLine,
 } from "lucide";
 import { Mixer } from "./engine.js";
 import { openLibrary, read, save, ingest, demos } from "./library.js";
@@ -88,6 +89,7 @@ const $ = (s) => document.querySelector(s),
         Music,
         ArrowUpToLine,
         Repeat,
+        ArrowDownToLine,
       },
     });
 const esc = (s) =>
@@ -765,3 +767,29 @@ const smart = installSmart({
   crates: () => crates,
 });
 init().catch((e) => notify("Library unavailable: " + e.message));
+
+let deferredInstall;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstall = event;
+  $("#install-app").hidden = false;
+});
+window.addEventListener("appinstalled", () => {
+  deferredInstall = null;
+  $("#install-app").hidden = true;
+});
+$("#install-app").onclick = async () => {
+  if (!deferredInstall) {
+    notify("Use your browser menu, then choose Add to Home Screen");
+    return;
+  }
+  deferredInstall.prompt();
+  await deferredInstall.userChoice;
+  deferredInstall = null;
+};
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}

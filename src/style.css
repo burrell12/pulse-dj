@@ -992,6 +992,13 @@ body.drag {
 .sc-actions {
   flex-wrap: wrap;
 }
+#sc-play.live,
+#sc-pause.live,
+#sc-stop.live {
+  border-color: #ff884d;
+  color: #ffb48a;
+  background: #4a2a1d;
+}
 .sc-actions:not(:has([hidden] + [hidden])) {
   margin-top: 12px;
 }

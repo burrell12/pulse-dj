@@ -967,6 +967,28 @@ body[data-page="pro"] header #import {
   }
 }
 
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding-top: env(safe-area-inset-top);
+  }
+  #smart {
+    padding-bottom: calc(36px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (display-mode: standalone) {
+  body {
+    -webkit-tap-highlight-color: transparent;
+  }
+  header {
+    height: calc(72px + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+  }
+  #smart {
+    padding-top: calc(clamp(24px, 4vh, 56px) + env(safe-area-inset-top));
+  }
+}
+
 /* One transition choice is shared by the two transport views. */
 .fixed-time {
   color: #d8c3ff;

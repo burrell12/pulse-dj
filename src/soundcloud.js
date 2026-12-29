@@ -71,6 +71,8 @@ export function installCloud(m) {
     current = null,
     request = 0,
     controller;
+  let widget = null,
+    widgetApiLoading = null;
   try {
     saved = JSON.parse(localStorage.getItem(key) || "[]").filter(
       (b) =>
@@ -122,12 +124,60 @@ export function installCloud(m) {
   function clear() {
     ++request;
     controller?.abort();
+    widget = null;
     stage.replaceChildren();
+    q("#sc-play").hidden = true;
+    q("#sc-pause").hidden = true;
+    q("#sc-stop").hidden = true;
+    q("#sc-play").classList.remove("live");
+    q("#sc-pause").classList.remove("live");
+    q("#sc-stop").classList.remove("live");
     current = null;
     external.hidden = true;
     external.removeAttribute("href");
     status.textContent = "";
     draw();
+  }
+  function setupWidget(frame) {
+    const ready = () => {
+      if (!window.SC?.Widget) return;
+      widget = window.SC.Widget(frame);
+      widget.bind(window.SC.Widget.Events.READY, () => {
+        q("#sc-play").hidden = false;
+        q("#sc-pause").hidden = false;
+        q("#sc-stop").hidden = false;
+        q("#sc-play").classList.add("live");
+        q("#sc-pause").classList.remove("live");
+        q("#sc-stop").classList.remove("live");
+      });
+      widget.bind(window.SC.Widget.Events.PLAY, () => {
+        q("#sc-play").classList.remove("live");
+        q("#sc-pause").classList.add("live");
+        q("#sc-stop").classList.remove("live");
+      });
+      widget.bind(window.SC.Widget.Events.PAUSE, () => {
+        q("#sc-play").classList.add("live");
+        q("#sc-pause").classList.remove("live");
+      });
+      widget.bind(window.SC.Widget.Events.FINISH, () => {
+        q("#sc-play").classList.add("live");
+        q("#sc-pause").classList.remove("live");
+        q("#sc-stop").classList.remove("live");
+      });
+    };
+    if (window.SC?.Widget) {
+      ready();
+    } else if (!widgetApiLoading) {
+      widgetApiLoading = new Promise((resolve) => {
+        const script = document.createElement("script");
+        script.src = "https://w.soundcloud.com/player/api.js";
+        script.onload = resolve;
+        script.onerror = resolve;
+        document.head.append(script);
+      }).then(ready);
+    } else {
+      widgetApiLoading.then(ready);
+    }
   }
   async function load(raw) {
     clear();
@@ -160,6 +210,7 @@ export function installCloud(m) {
       frame.height = item.playlist ? "465" : "315";
       frame.src = item.src;
       stage.replaceChildren(frame);
+      setupWidget(frame);
       status.textContent = item.title;
       current = { id: item.id, title: item.title, link };
       draw();
@@ -174,6 +225,12 @@ export function installCloud(m) {
   q("#sc-form").onsubmit = (e) => {
     e.preventDefault();
     load(input.value);
+  };
+  q("#sc-play").onclick = () => widget?.play();
+  q("#sc-pause").onclick = () => widget?.pause();
+  q("#sc-stop").onclick = () => {
+    widget?.pause();
+    widget?.seekTo(0);
   };
   q("#sc-example").onclick = () => load(example);
   function select(stream) {

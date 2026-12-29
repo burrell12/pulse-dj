@@ -8,7 +8,15 @@ await build({
   target: "es2020",
   legalComments: "external",
 });
-for (let name of ["index.html", "style.css", "pro.css", "smart.css"])
+for (let name of [
+  "index.html",
+  "style.css",
+  "pro.css",
+  "smart.css",
+  "manifest.webmanifest",
+  "sw.js",
+  "icon.svg",
+])
   fs.copyFileSync("src/" + name, "dist/" + name);
 for (let f of ["space-grotesk", "inter"])
   fs.copyFileSync(

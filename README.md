@@ -84,6 +84,12 @@ Use Node 22 or newer, npm and Python 3. Prebuilt assets are in dist. To rebuild 
 
 Open http://localhost:8080 on the same computer. Serve dist over HTTPS for iPhone Safari. The static files require no API keys. Do not open index.html directly from disk.
 
+## iPhone and PWA
+
+Serve `dist` over HTTPS, open it in Safari on iPhone, and use Share → Add to Home Screen. The browser build registers an app cache, launches in standalone mode and supports local file import, the on-screen DJ controls and headphone-safe use. Audio access, codec support and background playback remain subject to iOS and Safari limitations.
+
+The GitHub Pages deployment publishes the current web build at https://burrell12.github.io/pulse-dj/.
+
 ## Android build
 
 Use Linux, JDK 17 or 21, zip, Android platform 35 and build-tools 35.0.0. Build the web assets first. Set ANDROID_HOME to the SDK folder. Create your own signing identity once and retain it securely.
