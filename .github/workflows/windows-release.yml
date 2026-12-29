@@ -1,0 +1,39 @@
+name: Build Windows installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies and build web app
+        run: |
+          npm ci
+          npm run build
+      - name: Install NSIS
+        run: choco install nsis --yes --no-progress
+      - name: Build installer and portable ZIP
+        shell: powershell
+        run: .\windows\build.ps1
+      - name: Publish Windows downloads
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.1.0
+          name: Pulse DJ 2.1.0 for Windows
+          target_commitish: main
+          files: |
+            out/PulseDJ-Setup.exe
+            out/PulseDJ-Windows.zip
+          fail_on_unmatched_files: true
+          make_latest: true
