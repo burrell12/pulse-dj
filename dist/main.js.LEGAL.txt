@@ -1,0 +1,56 @@
+Bundled license information:
+
+ieee754/index.js:
+  /*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+
+lucide/dist/esm/defaultAttributes.mjs:
+lucide/dist/esm/createElement.mjs:
+lucide/dist/esm/shared/src/utils/mergeClasses.mjs:
+lucide/dist/esm/shared/src/utils/hasA11yProp.mjs:
+lucide/dist/esm/shared/src/utils/toCamelCase.mjs:
+lucide/dist/esm/shared/src/utils/toPascalCase.mjs:
+lucide/dist/esm/replaceElement.mjs:
+lucide/dist/esm/icons/arrow-down.mjs:
+lucide/dist/esm/icons/arrow-up-to-line.mjs:
+lucide/dist/esm/icons/arrow-up.mjs:
+lucide/dist/esm/icons/audio-lines.mjs:
+lucide/dist/esm/icons/bomb.mjs:
+lucide/dist/esm/icons/check.mjs:
+lucide/dist/esm/icons/chevron-left.mjs:
+lucide/dist/esm/icons/chevron-right.mjs:
+lucide/dist/esm/icons/clock-3.mjs:
+lucide/dist/esm/icons/disc-3.mjs:
+lucide/dist/esm/icons/drum.mjs:
+lucide/dist/esm/icons/eighth-notes.mjs:
+lucide/dist/esm/icons/eighth-note.mjs:
+lucide/dist/esm/icons/ellipsis.mjs:
+lucide/dist/esm/icons/face-grinning.mjs:
+lucide/dist/esm/icons/folder.mjs:
+lucide/dist/esm/icons/grip-vertical.mjs:
+lucide/dist/esm/icons/hand-metal.mjs:
+lucide/dist/esm/icons/hand.mjs:
+lucide/dist/esm/icons/headphones.mjs:
+lucide/dist/esm/icons/import.mjs:
+lucide/dist/esm/icons/list-plus.mjs:
+lucide/dist/esm/icons/maximize.mjs:
+lucide/dist/esm/icons/megaphone.mjs:
+lucide/dist/esm/icons/pause.mjs:
+lucide/dist/esm/icons/play.mjs:
+lucide/dist/esm/icons/plus.mjs:
+lucide/dist/esm/icons/repeat.mjs:
+lucide/dist/esm/icons/search.mjs:
+lucide/dist/esm/icons/shuffle.mjs:
+lucide/dist/esm/icons/siren.mjs:
+lucide/dist/esm/icons/skip-back.mjs:
+lucide/dist/esm/icons/skip-forward.mjs:
+lucide/dist/esm/icons/sliders-horizontal.mjs:
+lucide/dist/esm/icons/sparkles.mjs:
+lucide/dist/esm/icons/trending-up.mjs:
+lucide/dist/esm/icons/x.mjs:
+lucide/dist/esm/lucide.mjs:
+  /**
+   * @license lucide v1.96.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */

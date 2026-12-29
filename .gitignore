@@ -1,0 +1,11 @@
+node_modules/
+*.jks
+*.apk
+out/
+
+*.pass
+*.keystore
+.env
+.env.*
+*.pem
+.openai/

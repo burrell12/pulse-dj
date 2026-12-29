@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0c0d10" />
+    <title>Pulse DJ • Smart Mix</title>
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="main.js"></script>
+    <link rel="stylesheet" href="pro.css" />
+    <link rel="stylesheet" href="smart.css" />
+  </head>
+  <body data-page="smart">
+    <header>
+      <h1>
+        <svg
+          width="35"
+          height="34"
+          viewBox="0 0 35 34"
+          stroke="currentColor"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        >
+          <path d="M3 15v5m7-11v17m7-23v28m7-20v12m7-9v6" /></svg
+        >PULSE <small>DJ</small>
+      </h1>
+      <nav class="sources" aria-label="Playback source">
+        <button id="smart-button" aria-pressed="true">
+          <i data-lucide="sparkles"></i>Smart Mix</button
+        ><button id="local-button" aria-pressed="false">
+          <i data-lucide="audio-lines"></i>Pro DJ
+        </button>
+        <button id="sc-button" aria-pressed="false">
+          <svg
+            width="24"
+            height="18"
+            viewBox="0 0 24 18"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              d="M1 9h1v5H1zM4 6h1v8H4zM7 5h1v9H7zM10 3a6 6 0 0 1 9 5 3.4 3.4 0 1 1 1 6.7H10z"
+            /></svg
+          >SoundCloud
+        </button>
+      </nav>
+      <select id="layout" aria-label="Layout">
+        <option value="pro">Pro</option>
+        <option value="compact">Compact</option>
+        <option value="library">Library</option>
+      </select>
+      <div id="main-level">MASTER</div>
+      <button id="guide" title="Control guide" aria-label="Control guide">
+        ?</button
+      ><span id="clock"></span
+      ><button id="expand" title="Fullscreen">
+        <i data-lucide="maximize"></i></button
+      ><span id="status">Local library</span
+      ><button class="primary" id="import">
+        <i data-lucide="import"></i>Import tracks</button
+      ><input
+        type="file"
+        id="files"
+        multiple
+        accept="audio/*,.wav,.flac,.m4a,.mp3"
+        hidden
+      />
+    </header>
+
+    <div id="cloud" hidden>
+      <section class="sc-card">
+        <h2>Play from SoundCloud</h2>
+        <p>Copy a public track or playlist link from Share in SoundCloud.</p>
+        <form id="sc-form">
+          <input
+            id="sc-url"
+            type="url"
+            aria-label="SoundCloud link"
+            placeholder="Paste a SoundCloud link"
+            required
+            autocomplete="off"
+            autocapitalize="off"
+            maxlength="2048"
+          /><button>Load</button>
+        </form>
+        <button id="sc-example">Try TAFIA • Good At It (Remix) ↗</button>
+        <div id="sc-info" role="status"></div>
+        <div id="sc-stage"></div>
+        <div class="sc-actions">
+          <button id="sc-save" hidden>♡ Save</button
+          ><a id="sc-open" target="_blank" rel="noopener noreferrer" hidden
+            >Open in SoundCloud ↗</a
+          >
+        </div>
+        <p>
+          Go-only tracks play a 30-second preview here. Open SoundCloud for full
+          Go+ playback. Auto-Mix and Spatial FX apply only to local audio.
+        </p>
+      </section>
+      <section class="sc-card">
+        <h2>Saved links</h2>
+        <p>Stored on this device, separate from SoundCloud Likes.</p>
+        <div id="sc-list"></div>
+        <p id="sc-empty">
+          Load a track or playlist and tap Save to keep it here.
+        </p>
+      </section>
+    </div>
+    <section id="smart" aria-label="Smart Mix">
+      <div class="studio">
+        <div class="stage">
+          <div class="now-label">
+            <span class="beacon"></span><span id="state-text">Ready to mix</span
+            ><span id="mix-status"></span>
+          </div>
+          <div class="song">
+            <div id="cover"></div>
+            <div class="meta">
+              <h2 id="song-title">Pulse DJ</h2>
+              <p id="artist"></p>
+              <div id="stats"></div>
+              <div class="player">
+                <button
+                  id="back-track"
+                  title="Previous or restart"
+                  aria-label="Previous or restart"
+                >
+                  <i data-lucide="skip-back"></i>
+                </button>
+                <button id="start-smart" aria-label="Start Smart Mix">
+                  <i data-lucide="play"></i>
+                </button>
+                <button id="forward" title="Next track" aria-label="Next track">
+                  <i data-lucide="skip-forward"></i>
+                </button>
+                <button id="blend" title="Transition to the next track">
+                  <i data-lucide="shuffle"></i> Mix now
+                </button>
+              </div>
+            </div>
+          </div>
+          <div class="scrub">
+            <canvas id="progress-wave" title="Seek in selection"></canvas
+            ><input
+              id="progress"
+              type="range"
+              aria-label="Playback position"
+              min="0"
+              max="1000"
+              value="0"
+            />
+          </div>
+          <div class="times">
+            <span id="elapsed">0:00</span><span id="selection"></span
+            ><span id="length"></span>
+          </div>
+        </div>
+        <div class="tuning">
+          <div class="block-head">
+            <h2>Mix settings</h2>
+            <button id="restore">Reset</button>
+          </div>
+          <div class="setline">
+            <span>Style</span>
+            <div id="styles"></div>
+          </div>
+          <div class="setline">
+            <span>Play length</span>
+            <div id="amounts"></div>
+          </div>
+          <div class="setline">
+            <label for="transition">Transition</label>
+            <div class="pickers">
+              <select
+                id="transition"
+                aria-describedby="transition-hint"
+              ></select>
+              <span id="sm-time" class="fixed-time" hidden></span>
+              <select id="sm-bars" aria-label="Transition bars">
+                <option value="4">4 bars</option>
+                <option value="8">8 bars</option>
+                <option value="16">16 bars</option>
+              </select>
+            </div>
+          </div>
+          <p id="transition-hint"></p>
+          <div id="smart-fx"></div>
+        </div>
+      </div>
+      <div class="playlist">
+        <div class="block-head">
+          <h2>Up next <span id="queue-count"></span></h2>
+          <button id="sort-queue" title="Reorder by tempo, key and energy">
+            <i data-lucide="sparkles"></i>Smart sort
+          </button>
+        </div>
+        <div class="queue-source">
+          <select aria-label="Mix source" id="mix-source"></select
+          ><button id="browse"><i data-lucide="plus"></i>Add tracks</button>
+        </div>
+        <div id="queue"></div>
+        <div class="queue-footer">
+          <span id="queue-time"></span
+          ><span id="preview-info">Tap headphones to preview</span>
+        </div>
+      </div>
+      <section id="browse-panel" hidden>
+        <div class="block-head">
+          <h2>Music library</h2>
+          <button id="close-browse">Done</button>
+        </div>
+        <div class="library-find">
+          <input
+            type="search"
+            placeholder="Search title or artist"
+            id="find"
+            aria-label="Search library"
+          /><button id="add-files"><i data-lucide="import"></i>Import</button>
+        </div>
+        <div id="catalog"></div>
+      </section>
+    </section>
+    <main hidden>
+      <section id="waves">
+        <canvas title="Deck A • seek"></canvas
+        ><canvas title="Deck B • seek"></canvas>
+      </section>
+      <section id="decks"></section>
+      <section class="mixer">
+        <button id="auto"><em></em>Auto-Mix <span>Off</span></button>
+        <select id="pro-transition" aria-label="Pro DJ transition"></select>
+        <span id="pro-time" class="fixed-time" hidden></span>
+        <div class="bars">
+          <span>Bars</span><button>4</button><button class="chosen">8</button
+          ><button>16</button>
+        </div>
+        <label class="fader"
+          >A<input
+            id="fade"
+            aria-label="Crossfader"
+            type="range"
+            min="0"
+            max="1000"
+            value="0"
+          /><b>B</b></label
+        >
+        <button id="mix"><i data-lucide="shuffle"></i>Mix now</button>
+      </section>
+      <div id="message" hidden></div>
+      <section id="spatial" data-mode="Off">
+        <div class="fx-top">
+          <div class="orbit" aria-hidden="true"><i></i><i></i></div>
+          <strong>Spatial FX</strong>
+          <div class="modes">
+            <button data-fx="Off">Off</button><button data-fx="8D">8D</button
+            ><button data-fx="16D">16D</button>
+          </div>
+          <span id="rotation"></span>
+          <button id="fx-expand" aria-expanded="false" aria-controls="fx-body">
+            <i data-lucide="sliders-horizontal"></i>Adjust
+          </button>
+        </div>
+        <div id="fx-body" hidden>
+          <div class="fx-grid">
+            <div>
+              <label><input type="checkbox" id="lock" />Beat sync</label>
+              <label id="bar-speed"
+                >Rotation<select id="cycles" aria-label="Bars per rotation">
+                  <option value="1">1 bar</option>
+                  <option value="2">2 bars</option>
+                  <option value="4">4 bars</option>
+                  <option value="8">8 bars</option>
+                  <option value="16">16 bars</option>
+                </select></label
+              >
+              <label id="free-speed"
+                >Rotation <b></b
+                ><input id="fx-seconds" type="range" min="2" max="30"
+              /></label>
+            </div>
+            <label>Depth <b></b><input id="fx-depth" type="range" /></label>
+            <label
+              >Bass boost <b></b><input id="fx-bass" type="range" max="9"
+            /></label>
+            <label>Reverb <b></b><input id="fx-room" type="range" /></label>
+            <label>Echo <b></b><input id="fx-echo" type="range" /></label>
+          </div>
+          <div class="fx-foot">
+            <span><span id="fx-note"></span> Best with stereo headphones.</span
+            ><button id="fx-reset">Reset FX</button>
+          </div>
+        </div>
+      </section>
+      <section class="browser">
+        <aside id="side"></aside>
+        <article>
+          <div class="tools">
+            <h2 id="title">All tracks</h2>
+            <span id="count"></span
+            ><label class="search"
+              ><i data-lucide="search"></i
+              ><input
+                id="search"
+                type="search"
+                placeholder="Search tracks"
+                aria-label="Search tracks" /></label
+            ><button id="filter">
+              <i data-lucide="sliders-horizontal"></i>Filters
+            </button>
+          </div>
+          <div id="filters" hidden>
+            <select id="sort" aria-label="Sort by">
+              <option value="">Sort by</option>
+              <option value="bpm">BPM</option>
+              <option value="key">Key</option>
+              <option value="energy">Energy</option>
+              <option value="genre">Genre</option>
+              <option value="rating">Rating</option>
+              <option value="title">Title</option></select
+            ><input id="min" type="number" placeholder="Min BPM" /><input
+              id="max"
+              type="number"
+              placeholder="Max BPM"
+            /><select aria-label="Key" id="key"></select
+            ><select aria-label="Genre" id="genre"></select
+            ><select aria-label="Energy" id="energy">
+              <option value="">Energy</option>
+              <option>Low</option>
+              <option>Mid</option>
+              <option>High</option></select
+            ><button id="reset">Reset</button>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th data-sort="title">Track</th>
+                  <th data-sort="artist">Artist</th>
+                  <th data-sort="bpm">BPM</th>
+                  <th data-sort="key">Key</th>
+                  <th data-sort="genre">Genre</th>
+                  <th data-sort="energy">Energy</th>
+                  <th data-sort="duration">Time</th>
+                  <th data-sort="rating">Rating</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+        <section id="sampler"></section>
+      </section>
+    </main>
+    <dialog>
+      <form id="form">
+        <h2></h2>
+        <div id="fields"></div>
+        <section>
+          <button type="button" id="close">Cancel</button
+          ><button class="primary">Save</button>
+        </section>
+      </form>
+    </dialog>
+    <dialog id="manual">
+      <button id="guide-close">Done</button>
+      <h2>Control guide</h2>
+      <p>
+        <b>Smart Mix</b> • Import music and press play. Choose a style to set
+        the transition and sort upcoming tracks. Play length selects an
+        energetic window from each song. Change it during playback to jump to
+        the updated selection.
+      </p>
+      <p>
+        <b>Up next</b> • Swipe a row left to remove it or right to hear a
+        six-second preview. Use the handle to drag songs into order or use the
+        row menu. Swipe the cover left to skip or right to go back. Mix now
+        starts a transition on the next beat. When tempos are far apart, Smart
+        Mix uses Echo out for blends that need synchronized beats.
+      </p>
+      <p>
+        <b>Transitions</b> • The selector beside Auto-Mix shares your choice
+        with Smart Mix. Set blends and tails to 4, 8 or 16 bars. Drop and Beat
+        chop last one bar. Hard cut switches on the beat. Loop roll repeats
+        smaller slices for one bar. Backspin and Vinyl brake finish with a
+        one-beat flourish before the next track starts. Short tracks may shorten
+        a mix.
+      </p>
+      <p>
+        <b>Pro DJ</b> • Switching views keeps playback running. Manual deck
+        changes take over from Smart Mix. SoundCloud opens a separate player and
+        pauses your set.
+      </p>
+      <p>
+        <b>Keyboard</b> • Hold Shift and press I to import, Space to play or
+        pause, or M to mix now. In Pro DJ, Shift + A and Shift + B control
+        playback on each deck. Shortcuts pause while you type or use a menu.
+      </p>
+      <p>
+        <b>Pro layout</b> shows the full console. Turn your phone sideways for
+        both decks. Choose Compact for quick mixing or Library to browse.
+      </p>
+      <p>
+        <b>Play and mix</b> • Import tracks, tap A or B in the library, then
+        press play. The fader selects what reaches the audience. Tap Master on a
+        deck to select the timing reference.
+      </p>
+      <p>
+        <b>Waves and jogs</b> • Tap a large waveform to jump a short distance,
+        or a small one to seek anywhere. Drag a platter to scratch. Slip resumes
+        where playback would have reached. Turn Vinyl off for fine nudges.
+      </p>
+      <p>
+        <b>Cue</b> • Pause and tap CUE to set the return point. During playback,
+        CUE stops there. Tap a numbered slot to save a hot cue, tap again to
+        play from it, or × to clear.
+      </p>
+      <p>
+        <b>Loop</b> • Tap the beat count to loop or release. Use − and + for
+        length, or mark IN and OUT while playing.
+      </p>
+      <p>
+        <b>Pitch</b> • MT preserves pitch after a tempo adjustment. Key −/+
+        shifts by semitones. Tap the key value to reset. These changes can pause
+        audio while the deck prepares.
+      </p>
+      <p>
+        <b>EQ and FX</b> • Slide knobs left or right. Double-click to reset. Tap
+        an effect name to toggle it. EQ pads cut frequency bands. Stems accepts
+        separate time-aligned files matching the track length. Reset restores
+        the mix.
+      </p>
+      <p>
+        <b>Headphones</b> • Cue is audible on the main output by default. With a
+        DJ splitter, use Master → Split cue for left cue and right master. Both
+        are mono.
+      </p>
+      <p>
+        <b>Sampler</b> • Tap a pad to trigger it. Use Load, then choose a pad to
+        replace it with a local clip up to 30 seconds. Video blends two muted
+        clips using the crossfader.
+      </p>
+      <p>
+        <b>SoundCloud</b> uses a separate player. Return to DJ decks to use
+        local audio controls.
+      </p>
+    </dialog>
+    <output hidden></output>
+  </body>
+</html>
